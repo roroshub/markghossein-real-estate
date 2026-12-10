@@ -35,7 +35,9 @@ const bodoni   = Bodoni_Moda({ subsets: ['latin'], weight: ['400', '500', '600']
 const archivo  = Archivo({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--f-archivo' })
 const albert   = Albert_Sans({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--f-albert' })
 const hanken   = Hanken_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--f-hanken' })
-const jost     = Jost({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--f-jost' })
+// Variable font (no fixed weights): Google now returns an extensionless file URL
+// for the static 300/400/500 set, which breaks next/font at build time.
+const jost     = Jost({ subsets: ['latin'], variable: '--f-jost' })
 
 const inter    = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--f-inter' })
 const dmSans   = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--f-dmsans' })
