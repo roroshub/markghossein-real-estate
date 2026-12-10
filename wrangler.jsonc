@@ -10,7 +10,15 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  // Read-through cache for blog posts and images (lib/cache.ts) so page views
+  // and crawlers don't wake the Neon database on every request.
+  "kv_namespaces": [
+    {
+      "binding": "BLOG_CACHE",
+      "id": "665d6eadd1254c75828bbc56070a557d"
+    }
+  ]
   // Secrets (set via `wrangler secret put`): RESEND_API_KEY, DATABASE_URL, ADMIN_PASSWORD
   // Optional overrides: LEAD_TO, LEAD_FROM
 }

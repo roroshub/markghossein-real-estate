@@ -1,4 +1,5 @@
 import { db, ensureSchema } from './blog'
+import { cachedImage } from './cache'
 
 // Blog images live in Postgres (base64) and are served from this site's own
 // domain at /images/blog/<key>. They are compressed to WebP in the browser
@@ -38,7 +39,12 @@ export async function saveImage(img: {
   `
 }
 
-export async function loadImage(key: string): Promise<StoredImage | null> {
+export async function loadImage(key: string): Promise<{ key: string; mime: string; data: Uint8Array } | null> {
+  const img = await cachedImage(key, () => queryImage(key))
+  return img ? { key, ...img } : null
+}
+
+async function queryImage(key: string): Promise<StoredImage | null> {
   await ensureSchema()
   const rows = (await db()`SELECT key, mime, data_b64 FROM blog_images WHERE key = ${key} LIMIT 1`) as unknown as {
     key: string

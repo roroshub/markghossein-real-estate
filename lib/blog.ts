@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless'
+import { cachedJson, bumpBlogVersion } from './cache'
 export { TARGET_PAGES } from './blog-pages'
 
 export type Post = {
@@ -86,6 +87,10 @@ export function ensureSchema() {
 }
 
 export async function listPublished(page?: string): Promise<Post[]> {
+  return cachedJson(`published:${page ?? '*'}`, () => queryPublished(page))
+}
+
+async function queryPublished(page?: string): Promise<Post[]> {
   await ensureSchema()
   const sql = db()
   const rows = page
@@ -101,6 +106,10 @@ export async function listAll(): Promise<Post[]> {
 }
 
 export async function getBySlug(slug: string): Promise<Post | null> {
+  return cachedJson(`slug:${slug}`, () => queryBySlug(slug))
+}
+
+async function queryBySlug(slug: string): Promise<Post | null> {
   await ensureSchema()
   const rows = (await db()`SELECT * FROM posts WHERE slug = ${slug} LIMIT 1`) as unknown as Post[]
   return rows[0] ?? null
@@ -120,6 +129,7 @@ export async function createPost(p: PostInput): Promise<Post> {
             ${p.cover_alt ?? null}, ${p.seo_title ?? null}, ${p.meta_description ?? null}, ${p.schema_jsonld ?? null}, ${p.published})
     RETURNING *
   `) as unknown as Post[]
+  await bumpBlogVersion()
   return rows[0]!
 }
 
@@ -136,10 +146,12 @@ export async function updatePost(id: number, p: PostInput): Promise<Post | null>
     WHERE id = ${id}
     RETURNING *
   `) as unknown as Post[]
+  await bumpBlogVersion()
   return rows[0] ?? null
 }
 
 export async function deletePost(id: number): Promise<void> {
   await ensureSchema()
   await db()`DELETE FROM posts WHERE id = ${id}`
+  await bumpBlogVersion()
 }
